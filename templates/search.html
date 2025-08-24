@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Users</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+</head>
+<body>
+	<div class="container">
+		<nav>
+	        <!-- Your navigation bar (e.g., link back to home, logout) -->
+			<p>
+			    <a href="{{ url_for('dashboard') }}" title="Dashboard">
+					<i class="fa-solid fa-arrow-left"></i>
+			    </a>
+			</p> |
+	        {% if g.user %} {# Check if g.user is populated #}
+	            <a href="{{ url_for('my_account', username=g.user.username) }}">My Account</a> |
+	        {% else %}
+	            <a href="{{ url_for('login') }}">Login</a> |
+	            <a href="{{ url_for('register') }}">Register</a>
+	        {% endif %}
+	    </nav>
+	
+	    <h1>Search Users</h1>
+	
+	    <form action="{{ url_for('search') }}" method="GET">
+	        <input type="text" name="query" placeholder="Search usernames..." value="{{ query }}">
+	        <button type="submit">Search</button>
+	    </form>
+	
+	    {% if query %}
+	        <h2>Results for "{{ query }}"</h2>
+			{% if users %}
+			    <ul>
+			        {% for user_item in users %}
+			            <li>
+			                <a href="{{ url_for('user_profile', username=user_item.username) }}">{{ user_item.username }}</a>
+			                {% if user_item.is_verified %}
+			                    <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+			                {% endif %}
+			            </li>
+			        {% endfor %}
+			    </ul>
+			{% else %}
+	            <p>No users found matching "{{ query }}".</p>
+	        {% endif %}
+	    {% else %}
+	        <p>Enter a username to search.</p>
+	    {% endif %}
+	
+	    {% with messages = get_flashed_messages() %}
+	        {% if messages %}
+	            <ul class="flashes">
+	                {% for message in messages %}
+	                    <li>{{ message }}</li>
+	                {% endfor %}
+	            </ul>
+	        {% endif %}
+	    {% endwith %}
+	</div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Group Chat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+	<div class="container">
+		{% with messages = get_flashed_messages(with_categories=true) %}
+			{% if messages %}
+				<ul class="flashes">
+				{% for category, message in messages %}
+					<li class="alert alert-{{ category }}">{{ message }}</li>
+				{% endfor %}	
+				</ul>
+			{% endif %}
+		{% endwith %}	
+		
+		<h1>Create New Group Chat</h1>
+		
+		<form method="POST" action="{{ url_for('create_group_chat') }}">
+			<div class="form-group">
+				<label for="group_name">Group Name:</label>
+				<input type="text" id="group_name" name="group_name" required>
+			</div>
+			
+			<div class="form-group">
+				<label for="members">Invite Members (comma-separated usernames, max 7 others):</label>
+				<textarea id="members" name="members" placeholder="e.g., user1, user2, user3"></textarea>
+				<small>You ({{ g.user.username }}) will automatically be added.</small>
+			</div>
+			
+			<button type="submit" class="btn">Create Group</button>
+		</form>
+		
+		<p><a href="{{ url_for('messages_inbox') }}">Back to Messages Inbox</a></p>	
+	</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewers for Story by {{ story.author.username }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+    <style>
+        /* Basic styles for viewer list - move to style.css */
+        .viewer-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        .viewer-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .viewer-list img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+        .viewer-list .username {
+            font-weight: bold;
+        }
+        .viewer-list .view-time {
+            font-size: 0.8em;
+            color: #777;
+            margin-left: auto; /* Pushes time to the right */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="alert alert-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+		<h1>Viewers for Story by {{ story.author.username }}</h1>
+
+        <p>Original Story Posted: {{ moment(story.timestamp).format('YYYY-MM-DD [at] h:mm A') }}</p>
+
+		{# delete story button #}
+		{% if g.user and g.user.id == story.author.id %}
+		    <div class="delete-story-controls">
+		        <form action="{{ url_for('delete_story', story_id=story.id) }}" method="POST">
+		            <button type="submit" onclick="return confirm('Are you sure you want to delete this story? This action cannot be undone, and will delete all associated view records.');">Delete This Story</button>
+		        </form>
+		    </div>
+		{% endif %}
+		
+        <div class="viewer-list">
+            {% if viewers %}
+                <p>Total Viewers: {{ viewers|length }}</p>
+                <ul>
+                    {% for view in viewers %}
+                        <li>
+                            <img src="{{ url_for('static', filename='profile_pics/' + view.viewer.profile_picture) }}" alt="{{ view.viewer.username }} Profile">
+							<span class="username">
+							    {% if view.viewer %}
+							        <a href="{{ url_for('user_profile', username=view.viewer.username) }}">{{ view.viewer.username }}</a>
+							        {% if view.viewer.is_verified %}
+							            <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+							        {% endif %}
+							    {% else %}
+							        {% endif %}
+							</span>                            
+							<span class="view-time">Viewed {{ moment(view.viewed_at).fromNow() }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No one has viewed this story yet.</p>
+            {% endif %}
+        </div>
+
+        <p><a href="{{ url_for('dashboard') }}">Back to Dashboard</a></p>
+        <p><a href="{{ url_for('view_stories', username=story.author.username) }}">Back to {{ story.author.username }}'s Stories</a></p>
+    </div>
+    {{ moment.include_moment() }}
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Post - My Social App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h1>Edit Post</h1>
+
+        <form method="POST" action=""> {# Action is relative, will post to current URL #}
+            <div class="form-group">
+                <label for="title">Title:</label>
+                <input type="text" id="title" name="title" value="{{ post.title }}" required> {# Pre-fill title #}
+            </div>
+
+            <div class="form-group">
+                <label for="content">Content:</label>
+                <textarea id="content" name="content" rows="10" required>{{ post.content }}</textarea> {# Pre-fill content #}
+            </div>
+
+            <button type="submit">Update Post</button>
+        </form>
+        <p><a href="{{ url_for('my_account') }}">Cancel</a></p> {# Link back to my_account #}
+    </div>
+</body>
+</html>

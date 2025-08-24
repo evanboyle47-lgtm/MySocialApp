@@ -1,0 +1,7 @@
+runtime: python312
+entrypoint: gunicorn --bind=0.0.0.0:$PORT --workers 1 --threads 8 --timeout 0 app:app
+
+env_variables:
+    DB_PASS: "fhakshf%W19dhks"
+
+cloud_sql_instances: my-social-app-4h2k3b1u:us-east1:my-social-app-db

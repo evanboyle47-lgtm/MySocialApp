@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover New Posts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h1>Discover Posts</h1>
+
+        <nav>
+			<p>
+			    <a href="{{ url_for('dashboard') }}" title="Dashboard">
+					<i class="fa-solid fa-arrow-left"></i>
+			    </a>
+			</p> |
+            <a href="{{ url_for('create_post') }}">Create Post</a> |
+            <a href="{{ url_for('search') }}">Search Users</a> |
+            {% if g.user %}
+                | <a href="{{ url_for('my_account') }}">My Account</a> 
+            {% else %}
+                | <a href="{{ url_for('login') }}">Login</a> | <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </nav>
+        <hr>
+
+        <div class="posts-section">
+            {% if posts %}
+                {% for post in posts %}
+                    <div class="post-card">
+                        <h3>{{ post.title }}</h3>
+						<p class="post-meta">
+						    By&nbsp;<a href="{{ url_for('user_profile', username=post.author.username) }}">{{ post.author.username }}</a>
+						    {% if post.author.is_verified %}
+						        <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+						    {% endif %}
+						    &nbsp;on&nbsp;{{ moment(post.date_posted).format('YYYY-MM-DD [at] h:mm A') }}
+						</p>
+                        <p>{{ post.content }}</p>
+
+						{# NEW: Multi-Media Carousel Display #}
+						{% if post.media %}
+						    <div class="post-media-carousel" id="carousel-{{ post.id }}">
+						        <div class="media-container">
+						            {% for media_item in post.media %}
+						                {% set file_extension = media_item.filename.rsplit('.', 1)[1].lower() %}
+						                <div class="media-slide {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}">
+						                    {% if file_extension in ['png', 'jpg', 'jpeg', 'gif'] %}
+						                        <img src="{{ url_for('static', filename='uploads/' + media_item.filename) }}" alt="Post Media">
+						                    {% elif file_extension in ['mp4', 'mov', 'avi', 'webm'] %}
+						                        <video controls>
+						                            <source src="{{ url_for('static', filename='uploads/' + media_item.filename) }}" type="video/{{ file_extension }}">
+						                            Your browser does not support the video tag.
+						                        </video>
+						                    {% endif %}
+						                </div>
+						            {% endfor %}
+						        </div>
+						        
+						        {% if post.media|length > 1 %}
+						            <button class="carousel-prev">&#10094;</button>
+						            <button class="carousel-next">&#10095;</button>
+						            <div class="carousel-counter">1 / {{ post.media|length }}</div>
+						        {% endif %}
+						    </div>
+						{% endif %}
+
+                        {# Like button section #}
+                        <div class="post-actions">
+                            {% if g.user %}
+                                <form action="
+                                    {% if g.user.has_liked(post) %}
+                                        {{ url_for('unlike_post', post_id=post.id) }}
+                                    {% else %}
+                                        {{ url_for('like_post', post_id=post.id) }}
+                                    {% endif %}
+                                " method="POST" style="display:inline;">
+                                    <button type="submit" class="like-button">
+                                        {% if g.user.has_liked(post) %}
+                                            Unlike
+                                        {% else %}
+                                            Like
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <span class="like-count">Likes: {{ len(post.likes) }}</span>
+                            
+                            {# Bookmark Icon #}
+                            {% if g.user %}
+                                <form action="
+                                    {% if g.user.has_saved_post(post) %} {# Uses the new User model method #}
+                                        {{ url_for('unsave_post', post_id=post.id) }}
+                                    {% else %}
+                                        {{ url_for('save_post', post_id=post.id) }}
+                                    {% endif %}
+                                " method="POST" style="display:inline; margin-left: auto;"> {# Pushes this button to the right #}
+                                    <button type="submit" class="bookmark-button" title="
+                                        {% if g.user.has_saved_post(post) %}
+                                            Unsave Post
+                                        {% else %}
+                                            Save Post
+                                        {% endif %}
+                                    ">
+                                        {% if g.user.has_saved_post(post) %}
+                                            <i class="fas fa-bookmark"></i> {# Solid bookmark for SAVED #}
+                                        {% else %}
+                                            <i class="far fa-bookmark"></i> {# Regular/outline bookmark for NOT SAVED #}
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+						
+						{# Comments Section (Copied from my_account.html / dashboard.html) #}
+						<div class="comments-section">
+						    <h4>Comments ({{ len(post.comments) }})</h4>
+						    {% if post.comments %}
+						        {% for comment in post.comments | sort(attribute='timestamp', reverse=True) %}
+						            <div class="comment-item">
+										<p class="comment-meta">
+										    <a href="{{ url_for('user_profile', username=comment.author.username) }}">{{ comment.author.username }}</a>
+										    {% if comment.author.is_verified %}
+										        <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+										    {% endif %}
+										    &nbsp;on&nbsp;{{ moment(comment.timestamp).format('YYYY-MM-DD h:mm A') }}
+										</p>
+						                <p class="comment-content">{{ comment.content }}</p>
+						                <div class="comment-like-actions">
+						                    {% if g.user %}
+						                        <form action="
+						                            {% if comment.has_user_liked(g.user) %}
+						                                {{ url_for('unlike_comment', comment_id=comment.id) }}
+						                            {% else %}
+						                                {{ url_for('like_comment', comment_id=comment.id) }}
+						                            {% endif %}
+						                        " method="POST">
+						                            <button type="submit">
+						                                {% if comment.has_user_liked(g.user) %}
+						                                    Unlike
+						                                {% else %}
+						                                    Like
+						                                {% endif %}
+						                            </button>
+						                        </form>
+						                    {% endif %}
+						                    <span>Likes: {{ len(comment.likes) }}</span>
+						                </div>
+						            </div>
+						        {% endfor %}
+						    {% else %}
+						        <p>No comments on this post yet.</p>
+						    {% endif %}
+						    
+						    {# Comment Submission Form #}
+						    {% if g.user %}
+						        <form class="comment-form" method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+						            <textarea name="comment_content" placeholder="Add a comment..." rows="2" required></textarea>
+						            <button type="submit">Comment</button>
+						        </form>
+						    {% endif %}
+						</div>
+						{# End of comments section #}
+						
+                    </div>
+                    <hr>
+                {% endfor %}
+            {% else %}
+                <p>No recommendations yet! Try liking more posts to help us suggest content.</p>
+                <p>Here are some recent popular posts instead:</p> {# Fallback message #}
+                {# You might want to loop through a 'popular_posts' variable here if you pass it separately #}
+            {% endif %}
+        </div>
+    </div>
+	
+	<script>
+	    document.addEventListener('DOMContentLoaded', function() {
+	        const carousels = document.querySelectorAll('.post-media-carousel');
+
+	        carousels.forEach(carousel => {
+	            const slides = carousel.querySelectorAll('.media-slide');
+	            const prevButton = carousel.querySelector('.carousel-prev');
+	            const nextButton = carousel.querySelector('.carousel-next');
+	            const counter = carousel.querySelector('.carousel-counter');
+	            let currentSlide = 0;
+
+	            if (slides.length <= 1) {
+	                // No need for controls if there's only one slide
+	                if (prevButton) prevButton.style.display = 'none';
+	                if (nextButton) nextButton.style.display = 'none';
+	                if (counter) counter.style.display = 'none';
+	                return;
+	            }
+
+	            function updateCarousel() {
+	                slides.forEach((slide, index) => {
+	                    slide.classList.remove('active');
+	                    if (index === currentSlide) {
+	                        slide.classList.add('active');
+	                        // Play video if it's the active slide
+	                        const video = slide.querySelector('video');
+	                        if (video) {
+	                            video.pause();
+	                        }
+	                    } else {
+	                        // Pause video if it's not the active slide
+	                        const video = slide.querySelector('video');
+	                        if (video) {
+	                            video.pause();
+	                        }
+	                    }
+	                });
+	                if (counter) {
+	                    counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+	                }
+	            }
+
+	            if (prevButton) {
+	                prevButton.addEventListener('click', () => {
+	                    currentSlide = (currentSlide > 0) ? currentSlide - 1 : slides.length - 1;
+	                    updateCarousel();
+	                });
+	            }
+
+	            if (nextButton) {
+	                nextButton.addEventListener('click', () => {
+	                    currentSlide = (currentSlide < slides.length - 1) ? currentSlide + 1 : 0;
+	                    updateCarousel();
+	                });
+	            }
+	            updateCarousel(); // Initialize the carousel on page load
+	        });
+	    });
+	</script>
+</body>
+{{ moment.include_moment() }}
+</html>

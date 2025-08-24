@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Chat with {{ other_user.username }}</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+	<style>
+		.message-bubble {
+			padding: 10px;
+			margin-bottom: 10px;
+			border-radius: 10px;
+			max-width: 70%;
+			word-wrap: break-word;
+		}
+		.message-sent {
+			background-color:#dcf8c6;
+			margin-left:auto;
+			text-align: right;
+		}
+		.message-received {
+			background-color: #e0e0e0;
+			margin-right: auto;
+			text-align: left;
+		}
+		.message-meta {
+			font-size: 0.8em;
+			color: #555;
+			margin-top: 5px;
+		}
+		#chat-window {
+			height: 400px;
+			overflow-y: scroll;
+			border: 1px solid #ccc;
+			padding: 10px;
+			margin-bottom: 15px;
+			display: flex;
+			flex-direction: column;
+		}
+		#message-form {
+			display: flex;
+			gap: 10px;
+		}
+		#message-form textarea {
+			flex-grow: 1;
+			padding: 10px;
+			border-radius: 5px;
+			border: 1px solid #ccc;
+			resize: vertical;
+			min-height: 40px;
+			max-height: 100px;
+		}
+		#message-form button {
+			padding: 10px 15px;
+			border-radius: 5px;
+			border: none;
+			background-color: #007bff;
+			color: white;
+			cursor: pointer;
+		}
+		#message-form button:hover {
+			background-color: #0056b3;
+		}
+	</style>
+	<script>
+		//javascript to automatically scroll to the bottom of the chat window on page load
+		window.onload = function() {
+			var chatWindow = document.getElementById("chat-window");
+			if (chatWindow) {
+				chatWindow.scrollTop = chatWindow.scrollHeight;
+			}			
+		};
+	</script>
+</head>	
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+		<h1>Chat with
+		    <a href="{{ url_for('user_profile', username=other_user.username) }}">{{ other_user.username }}</a>
+		    {% if other_user.is_verified %}
+		        <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+		    {% endif %}
+		</h1>
+		
+        <nav>
+			<p>
+			    <a href="{{ url_for('messages_inbox') }}" title="Inbox">
+					<i class="fa-solid fa-arrow-left"></i>
+			    </a>
+			</p> |
+            {% if g.user %}
+                <a href="{{ url_for('my_account') }}">My Account</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+        </nav>
+        <hr>
+
+        <div id="chat-window">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message-bubble {% if message.sender_id == g.user.id %}message-sent{% else %}message-received{% endif %}">
+                        <p>{{ message.content }}</p>
+                        <p class="message-meta">
+                            {% if message.sender_id == g.user.id %}
+                                Sent by You
+							{% else %}
+							    Sent by {{ message.sender.username }}
+							    {% if message.sender.is_verified %}
+							        <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+							    {% endif %}
+							{% endif %}
+                            on {{ moment(message.timestamp).format('MMM D, YYYY h:mm A') }}
+                        </p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No messages yet in this conversation. Start chatting!</p>
+            {% endif %}
+        </div>
+
+        <form id="message-form" method="POST" action="{{ url_for('chat_conversation', username=other_user.username) }}">
+            <textarea name="message_content" placeholder="Type your message..." rows="2" required></textarea>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+</body>
+{{ moment.include_moment() }}
+</html>

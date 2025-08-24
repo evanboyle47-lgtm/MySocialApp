@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blocked Users</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script> {# Ensure Font Awesome is linked #}
+</head>
+<body class="{{ g.user_theme_class }}"> {# Apply theme class if implemented #}
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h1>Manage Blocked Users</h1>
+
+        <nav>
+			<p>
+			    <a href="{{ url_for('settings') }}" title="Settings">
+					<i class="fa-solid fa-arrow-left"></i>
+			    </a>
+			</p> |
+        </nav>
+        <hr>
+
+        {# Section for Searching and Blocking New Users #}
+        <div class="settings-section">
+            <h2>Block a New User</h2>
+            <form action="{{ url_for('blocked_users') }}" method="GET" class="form-group">
+                <input type="text" name="query" placeholder="Search username to block..." value="{{ search_query or '' }}">
+                <button type="submit">Search</button>
+            </form>
+
+            {% if search_query %}
+                <h3>Search Results for "{{ search_query }}"</h3>
+                {% if search_results %}
+                    <ul class="user-list">
+                        {% for user_item in search_results %}
+                            <li>
+                                <img src="{{ url_for('static', filename='profile_pics/' + user_item.profile_picture) }}" alt="{{ user_item.username }} Profile">
+								<a href="{{ url_for('user_profile', username=user_item.username) }}">{{ user_item.username }}</a>
+								{% if user_item.is_verified %}
+								    <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+								{% endif %}
+                                <form action="{{ url_for('block_user', user_id=user_item.id) }}" method="POST" style="display:inline; margin-left: auto;">
+                                    <button type="submit" class="btn btn-danger btn-sm">Block</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No users found matching "{{ search_query }}".</p>
+                {% endif %}
+            {% else %}
+                <p>Enter a username in the search bar to find users to block.</p>
+            {% endif %}
+        </div>
+
+        <hr>
+
+        {# Section for Currently Blocked Users #}
+        <div class="settings-section">
+            <h2>Currently Blocked Users</h2>
+            {% if current_blocked_users %}
+                <ul class="user-list">
+                    {% for blocked_user in current_blocked_users %}
+                        <li>
+                            <img src="{{ url_for('static', filename='profile_pics/' + blocked_user.profile_picture) }}" alt="{{ blocked_user.username }} Profile">
+							<a href="{{ url_for('user_profile', username=blocked_user.username) }}">{{ blocked_user.username }}</a>
+							{% if blocked_user.is_verified %}
+							    <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+							{% endif %}                            
+							<form action="{{ url_for('unblock_user', user_id=blocked_user.id) }}" method="POST" style="display:inline; margin-left: auto;">
+                                <button type="submit" class="btn btn-success btn-sm">Unblock</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>You haven't blocked any users yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+{{ moment.include_moment() }}
+</html>

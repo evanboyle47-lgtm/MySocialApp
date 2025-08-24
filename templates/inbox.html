@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inbox - Messages</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+    <style>
+        /* Keep your existing inline styles here for now, or move them to style.css */
+        .conversation-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .conversation-card:hover {
+            background-color: #f0f0f0;
+        }
+        .conversation-card a {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+        .conversation-card a:hover {
+            text-decoration: underline;
+        }
+        .last-message {
+            font-size: 0.9em;
+            color: #555;
+            margin-top: 5px;
+        }
+        .unread-indicator {
+            color: red;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .group-indicator {
+            font-size: 0.8em;
+            color: #888;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h1>Your Inbox</h1>
+
+        <p><a href="{{ url_for('create_group_chat') }}" class="btn" style="background-color: #28a745; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; display: inline-block; margin-bottom: 15px;">Create New Group Chat</a></p>
+
+        <nav>
+			<p>
+			    <a href="{{ url_for('dashboard') }}" title="Dashboard">
+					<i class="fa-solid fa-arrow-left"></i>
+			    </a>
+			</p> |
+            <a href="{{ url_for('create_post') }}">Create Post</a> |
+            <a href="{{ url_for('search') }}">Search Users</a> |
+            <a href="{{ url_for('discover') }}">Discover</a> |
+            {% if g.user %}
+                | <a href="{{ url_for('my_account') }}">My Account</a>
+            {% else %}
+                | <a href="{{ url_for('login') }}">Login</a> | <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </nav>
+        <hr>
+
+        <div class="inbox-list">
+            {% if inbox_list %}
+                {% for conversation in inbox_list %}
+                    <div class="conversation-card">
+                        {# Check the type of conversation #}
+                        {% if conversation.type == 'direct' %}
+						<p>Conversation with: <strong>
+						    <a href="{{ url_for('chat_conversation', username=conversation.partner.username) }}">{{ conversation.partner.username }}</a>
+						    {% if conversation.partner.is_verified %}
+						        <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+						    {% endif %}
+						</strong></p>                        
+						{% elif conversation.type == 'group' %}
+                            <p><span class="group-indicator">[GROUP]</span> <strong><a href="{{ url_for('group_chat_conversation', group_id=conversation.partner.id) }}">{{ conversation.partner.name }}</a></strong></p>
+                        {% endif %}
+
+                        <p class="last-message">
+                            {# Display "You:" if the last message was sent by the current user #}
+                            {% if conversation.last_message.sender_id == g.user.id %}
+                                You:
+                            {# Otherwise, display the sender's username #}
+							{% else %}
+							    {{ conversation.last_message.sender.username }}
+							    {% if conversation.last_message.sender.is_verified %}
+							        <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+							    {% endif %}:
+							{% endif %}
+                            {# Display a truncated version of the last message content #}
+                            {{ conversation.last_message.content | truncate(50, True, '...') }}
+                        </p>
+                        {# Display how long ago the message was sent #}
+                        <small>{{ moment(conversation.last_message.timestamp).fromNow() }}</small>
+                        
+						{# Unread indicator is complex for groups, only show for direct messages for now #}
+                        {% if conversation.is_unread %}
+                            <span class="unread-indicator"> (Unread)</span>
+                        {% endif %}
+		
+                    </div>
+                    <hr>
+                {% endfor %}
+            {% else %}
+                <p>You have no messages yet. Start a conversation!</p>
+                <p>You can message other users from their profile page or <a href="{{ url_for('create_group_chat') }}">create a new group chat</a>.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    {{ moment.include_moment() }}
+</body>
+</html>

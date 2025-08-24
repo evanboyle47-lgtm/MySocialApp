@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Story</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+    <style>
+        /* inline styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input[type="file"],
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button[type="submit"] {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        button[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+	<div class="container">
+		{% with messages = get_flashed_messages(with_categories=true) %}
+			{% if messages %}
+				<ul class="flashes">
+					{% for category, message in messages %}
+						<li class="alert alert-{{ category }}">{{ message }}</li>
+					{% endfor %}	
+				</ul>
+			{% endif %}
+		{% endwith %}
+		
+		<p>
+		    <a href="{{ url_for('dashboard') }}" title="Dashboard">
+				<i class="fa-solid fa-arrow-left"></i>
+		    </a>
+		</p>
+		
+		<h1>Create New Story</h1>
+		
+		<form method="POST" action="{{ url_for('create_story') }}" enctype="multipart/form-data">
+			<div class="form-group">
+				<label for="media_file">Upload Image or Video:</label>
+				<input type="file" id="media_file" name="media_file" accept="image/*,video/*" required>			
+			</div>
+			<div class="form-group">
+				<label for="caption">Caption (Optional):</label>
+				<textarea id="caption" name="caption" rows="3" placeholder="Add a caption..."></textarea>
+			</div>
+			<button type="submit">Post Story</button>
+		</form>
+				
+        <hr>
+
+        <div class="story-preview-container">
+            <h2>Story Preview</h2>
+            <div class="preview-story-card">
+                <div id="preview-media-area">
+                    <div class="preview-story-media-placeholder">No media selected</div>
+                </div>
+                <p id="preview-caption" class="preview-story-caption">Your caption will appear here.</p>
+            </div>
+        </div>
+        </div>
+
+    <script>
+        // Get HTML elements
+        const mediaFileInput = document.getElementById('media_file');
+        const captionInput = document.getElementById('caption');
+        const previewMediaArea = document.getElementById('preview-media-area');
+        const previewCaption = document.getElementById('preview-caption');
+
+        function updateStoryPreview() {
+            // Update Caption
+            previewCaption.textContent = captionInput.value || 'Your caption will appear here.';
+
+            // Update Media
+            previewMediaArea.innerHTML = ''; // Clear previous media preview
+
+            const file = mediaFileInput.files[0];
+            if (file) {
+                const fileType = file.type;
+                const fileURL = URL.createObjectURL(file);
+
+                if (fileType.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = fileURL;
+                    img.alt = 'Story Media Preview';
+                    img.classList.add('preview-story-media');
+                    previewMediaArea.appendChild(img);
+                } else if (fileType.startsWith('video/')) {
+                    const video = document.createElement('video');
+                    video.src = fileURL;
+                    video.controls = true; // Add controls for video
+                    video.classList.add('preview-story-media');
+                    // Optional: preload='metadata' or 'auto' for faster preview loading of video
+                    // video.preload = 'metadata'; 
+                    previewMediaArea.appendChild(video);
+                } else {
+                    // Fallback for unsupported media types (should be caught by 'accept' attribute in input)
+                    const placeholder = document.createElement('div');
+                    placeholder.classList.add('preview-story-media-placeholder');
+                    placeholder.textContent = 'Unsupported media type selected';
+                    previewMediaArea.appendChild(placeholder);
+                }
+            } else {
+                // No media selected, show placeholder
+                const placeholder = document.createElement('div');
+                placeholder.classList.add('preview-story-media-placeholder');
+                placeholder.textContent = 'No media selected';
+                previewMediaArea.appendChild(placeholder);
+            }
+        }
+
+        // Add event listeners for live updates
+        mediaFileInput.addEventListener('change', updateStoryPreview); // 'change' event for file inputs
+        captionInput.addEventListener('input', updateStoryPreview); // 'input' event for textareas
+
+        // Initial preview update on page load
+        document.addEventListener('DOMContentLoaded', updateStoryPreview);
+    </script>
+</body>
+</html>

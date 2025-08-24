@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ story_author.username }}'s Story</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="story-container">
+        <div class="story-header">
+            <img src="{{ url_for('static', filename='profile_pics/' + story_author.profile_picture) }}" alt="{{ story_author.username }} Profile">
+			<span class="username">
+			    {{ story_author.username }}
+			    {% if story_author.is_verified %}
+			        <i class="fas fa-check-circle verified-checkmark" title="Verified User"></i>
+			    {% endif %}
+			</span>            
+			<span class="timestamp" id="story-header-timestamp">{{ moment(stories[0].timestamp).fromNow() }}</span>
+        </div>
+
+        <div class="story-counter" id="story-counter">
+            {% for _ in stories %}
+                <div class="story-progress-bar">
+                    <div class="story-progress-bar-fill"></div>
+                </div>
+            {% endfor %}
+        </div>
+
+		<div class="story-media-wrapper" id="story-media-wrapper">
+		    <img id="story-media-img" class="story-media" alt="Story Media">
+		    <video id="story-media-video" class="story-media" controls>
+		        <source id="story-media-video-source">
+		        Your browser does not support the video tag.
+		    </video>
+		    {# Clickable Navigation Areas - Make sure these divs are INSIDE this wrapper #}
+		    <div class="story-navigation-area left" id="prev-area"></div>
+		    <div class="story-navigation-area right" id="next-area"></div>
+		</div>        
+		
+		<div class="story-caption" id="story-caption-text">
+            {{ stories[0].caption if stories[0].caption }}
+        </div>
+
+        {# Link to see viewers (only for the author) #}
+        {% if g.user and g.user.id == story_author.id %}
+            <a href="{{ url_for('story_viewers', story_id=stories[0].id) }}" class="viewers-link" id="viewers-link">
+                Viewers ({{ len(stories[0].views) }})
+            </a>
+        {% endif %}
+
+    </div>
+
+    {# JavaScript for story viewing logic #}
+    <script>
+        const storiesData = [
+            {% for story in stories -%}
+            {
+                media_file: "{{ url_for('static', filename='uploads/' + story.media_file) }}",
+                file_extension: "{{ story.media_file.rsplit('.', 1)[1].lower() }}",
+                caption: "{{ story.caption | default('') | e }}",
+                timestamp: "{{ story.timestamp.isoformat() }}Z",
+                id: {{ story.id }},
+                views_count: {{ len(story.views) }},
+                username: "{{ story.author.username | e }}" 
+            }{% if not loop.last %},{% endif -%}
+            {% endfor %}
+        ];
+
+        console.log("DEBUG JS: storiesData (Stories for CURRENT user being viewed):", storiesData); 
+        console.log("DEBUG JS: storiesData length:", storiesData.length);
+        
+        /*global story reel data*/
+        const globalStoryReelData = [
+            {% for user_story_data in global_story_reel_data %}
+            {
+                username: "{{ user_story_data.user_obj.username | e }}",
+                has_unviewed: {{ 'true' if user_story_data.has_unviewed else 'false' }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        console.log("DEBUG JS: globalStoryReelData:", globalStoryReelData);
+        
+        let currentStoryIndex = 0;
+        const storyMediaImg = document.getElementById('story-media-img');
+        const storyMediaVideo = document.getElementById('story-media-video');
+        const storyMediaVideoSource = document.getElementById('story-media-video-source');
+        const storyCaptionText = document.getElementById('story-caption-text');
+        const storyHeaderTimestamp = document.getElementById('story-header-timestamp');
+        const progressBarFills = document.querySelectorAll('.story-progress-bar-fill');
+        const viewersLink = document.getElementById('viewers-link');
+        const prevArea = document.getElementById('prev-area');
+        const nextArea = document.getElementById('next-area');
+        const storyMediaWrapper = document.getElementById('story-media-wrapper');
+
+        const launchedFromDashboard = {{ launched_from_dashboard | tojson }};
+        const nextRedirectUrl = "{{ next_url | safe }}";
+        const initialStoryIndex = {{ start_story_index | default(0) }};
+        const currentStoryAuthorUsername = "{{ story_author.username | e }}"; 
+
+        const stickersBaseUrl = "{{ url_for('static', filename='stickers/') }}"; 
+
+        let storyTimeout;
+
+        function displayStory(index) {
+            if (storyTimeout) clearTimeout(storyTimeout);
+            storyMediaVideo.pause();
+            storyMediaVideo.onended = null;
+
+            if (index < 0 || index >= storiesData.length) {
+                if (launchedFromDashboard) {
+                    const currentAuthorIndexInReel = globalStoryReelData.findIndex(
+                        user_data => user_data.username === currentStoryAuthorUsername
+                    );
+                    if (currentAuthorIndexInReel !== -1 && currentAuthorIndexInReel + 1 < globalStoryReelData.length) {
+                        const nextUserInReel = globalStoryReelData[currentAuthorIndexInReel + 1].username;
+                        window.location.href = "{{ url_for('view_stories', username='') }}" + nextUserInReel + `?launched_from_dashboard=true&next_url=${encodeURIComponent(nextRedirectUrl)}`;
+                    } else {
+                        window.location.href = nextRedirectUrl;
+                    }
+                } else {
+                    window.location.href = nextRedirectUrl;
+                }
+                return;
+            }
+
+            currentStoryIndex = index;
+            const currentStory = storiesData[currentStoryIndex];
+
+            storyMediaImg.style.display = 'none';
+            storyMediaVideo.style.display = 'none';
+            storyMediaVideo.currentTime = 0;
+
+            const fileExtension = currentStory.file_extension;
+            if (['png', 'jpg', 'jpeg', 'gif'].includes(fileExtension)) {
+                storyMediaImg.src = currentStory.media_file;
+                storyMediaImg.style.display = 'block';
+                storyTimeout = setTimeout(() => {
+                    displayStory(currentStoryIndex + 1);
+                }, 5000);
+            } else if (['mp4', 'mov', 'avi'].includes(fileExtension)) {
+                storyMediaVideoSource.src = currentStory.media_file;
+                storyMediaVideoSource.type = `video/${fileExtension}`;
+                storyMediaVideo.load();
+                storyMediaVideo.style.display = 'block';
+                storyMediaVideo.play();
+                storyMediaVideo.onended = function() {
+                    displayStory(currentStoryIndex + 1);
+                };
+            }
+
+            storyCaptionText.textContent = currentStory.caption;
+            storyHeaderTimestamp.textContent = moment(currentStory.timestamp).fromNow();
+
+            progressBarFills.forEach((bar, i) => {
+                bar.style.width = '0%';
+                bar.style.transition = 'none';
+                bar.style.backgroundColor = 'rgba(255,255,255,0.3)';
+            });
+            for(let i = 0; i < currentStoryIndex; i++) {
+                progressBarFills[i].style.width = '100%';
+                progressBarFills[i].style.backgroundColor = 'white';
+            }
+            if (progressBarFills[currentStoryIndex]) {
+                 progressBarFills[currentStoryIndex].style.transition = 'width 5s linear';
+                 if (['mp4', 'mov', 'avi'].includes(fileExtension)) {
+                    storyMediaVideo.onloadedmetadata = function() {
+                        const duration = storyMediaVideo.duration;
+                        progressBarFills[currentStoryIndex].style.transition = `width ${duration}s linear`;
+                        requestAnimationFrame(() => {
+                            progressBarFills[currentStoryIndex].style.width = '100%';
+                        });
+                    };
+                 } else {
+                    requestAnimationFrame(() => {
+                        progressBarFills[currentStoryIndex].style.width = '100%';
+                    });
+                 }
+                 progressBarFills[currentStoryIndex].style.backgroundColor = 'white';
+            }
+
+            {% if g.user and g.user.id == story_author.id %}
+                if (viewersLink) {
+                    viewersLink.href = "{{ url_for('story_viewers', story_id=0) }}".replace('/0', '/' + currentStory.id);
+                    viewersLink.style.display = 'block';
+                    viewersLink.textContent = `Viewers (${currentStory.views_count})`;
+                }
+            {% else %}
+                if (viewersLink) viewersLink.style.display = 'none';
+            {% endif %}
+        }
+
+        // Event listeners for controls
+        nextArea.addEventListener('click', () => displayStory(currentStoryIndex + 1));
+        prevArea.addEventListener('click', () => displayStory(currentStoryIndex - 1));
+
+        // Initial display on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (storiesData.length > 0) {
+                displayStory(initialStoryIndex);
+            } else {
+                console.log("DEBUG JS: No stories data available. Redirecting to:", nextRedirectUrl);
+                window.location.href = nextRedirectUrl;
+            }
+        });
+    </script>
+    {{ moment.include_moment() }}
+</body>
+</html>

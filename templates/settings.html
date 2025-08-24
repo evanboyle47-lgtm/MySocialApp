@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Social App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for category, message in messages %}
+                        <li class="alert alert-{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+
+            <h1>User Settings for {{ user.username }}</h1>
+
+            <nav>
+				<p>
+				    <a href="{{ url_for('dashboard') }}" title="Dashboard">
+						<i class="fa-solid fa-arrow-left"></i>
+				    </a>
+				</p> |
+                <a href="{{ url_for('my_account') }}">My Account</a> |
+                {# Add other navigation links as needed #}
+            </nav>
+            <hr>
+
+			{# NEW: Get Verified Section #}
+			<div class="settings-section">
+			    <h2>Get Verified</h2>
+			    {% if user.is_verified %}
+			        <p>You are currently a verified user! <i class="fas fa-check-circle" style="color: #007bff;"></i></p>
+			        {% if user.subscription and user.subscription.status == 'active' %}
+						<p>
+						    Your subscription is active until:
+						    {% if user.subscription.current_period_end %}
+						        {{ moment(user.subscription.current_period_end).format('MMMM D, YYYY') }}
+						    {% else %}
+						        (Updating...)
+						    {% endif %}
+						</p>						
+						<form method="POST" action="{{ url_for('cancel_subscription') }}" onsubmit="return confirm('Are you sure you want to cancel your verified subscription? Your status will be removed at the end of the billing period.')">
+			                <button type="submit" class="btn btn-danger">Cancel Subscription</button>
+			            </form>
+			        {% elif user.subscription and user.subscription.status == 'canceled' %}
+			            <p>Your subscription is canceled. Your verified status will remain until {{ moment(user.subscription.current_period_end).format('MMMM D, YYYY') }}.</p>
+			            <a href="{{ url_for('get_checkmark') }}" class="btn">Resubscribe</a>
+			        {% else %}
+			            <p>Your verified status is active, but subscription status is unknown or not active. Check account details.</p>
+			        {% endif %}
+			    {% else %}
+			        <p>Get a blue checkmark next to your name and higher status! <br>Only $.99 cents per month.</p>
+			        <a href="{{ url_for('get_checkmark') }}" class="btn btn-success">
+			            <i class="fas fa-check-circle"></i> Get Verified Now!
+			        </a>
+			    {% endif %}
+			</div>
+			
+			{# Saved Posts Section #}
+			<div class="settings-section">
+			    <h2>Saved Posts</h2>
+			    <p>View all the posts you've saved.</p>
+			    <a href="{{ url_for('saved_posts') }}" class="btn">
+			        <i class="fa-regular fa-bookmark"></i> View Saved Posts
+			    </a>
+			</div>
+			
+			{# 
+				Blocked Users Section #}
+			<div class="settings-section">
+			    <h2>Blocked Users</h2>
+			    <p>Manage users you have blocked, or block new users.</p>
+			    <a href="{{ url_for('blocked_users') }}" class="btn">
+			        <i class="fas fa-user-slash"></i> Manage Blocked Users
+			    </a>
+			</div>
+			
+            <div class="settings-section">
+                <h2>Change Password</h2>
+                <form method="POST" action="{{ url_for('settings') }}">
+                    <input type="hidden" name="action" value="change_password"> {# Hidden field to identify form #}
+                    <div class="form-group">
+                        <label for="current_password">Current Password:</label>
+                        <input type="password" id="current_password" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_password">New Password:</label>
+                        <input type="password" id="new_password" name="new_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm_new_password">Confirm New Password:</label>
+                        <input type="password" id="confirm_new_password" name="confirm_new_password" required>
+                    </div>
+                    <button type="submit">Update Password</button>
+                </form>
+            </div>
+
+            <div class="settings-section">
+                <h2>Change Email Address</h2>
+                <form method="POST" action="{{ url_for('settings') }}">
+                    <input type="hidden" name="action" value="change_email">
+                    <div class="form-group">
+                        <label for="new_email">New Email Address:</label>
+                        <input type="email" id="new_email" name="new_email" value="{{ user.email }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirm_email">Your Password:</label>
+                        <input type="password" id="password_confirm_email" name="password_confirm_email" required>
+                    </div>
+                    <button type="submit">Update Email</button>
+                </form>
+            </div>
+
+			{# NEW: Logout Section #}
+			<div class="settings-section">
+			    <h2>Logout</h2>
+			    <p>Click the button below to safely log out of your account.</p>
+			    <form method="POST" action="{{ url_for('logout') }}"> {# This form directly posts to logout route #}
+			        <button type="submit" class="btn">Logout</button>
+			    </form>
+			</div>
+			
+            <div class="settings-section">
+                <h2>Delete Account</h2>
+                <p>This action is irreversible. All your posts, comments, likes, and account data will be permanently deleted.</p>
+                <form method="POST" action="{{ url_for('settings') }}" onsubmit="return confirmDeleteAccount()">
+                    <input type="hidden" name="action" value="delete_account">
+                    <div class="form-group">
+                        <label for="password_confirm_delete">Confirm Password to Delete Account:</label>
+                        <input type="password" id="password_confirm_delete" name="password_confirm_delete" required>
+                    </div>
+                    <button type="submit" class="delete-btn">Delete My Account</button>
+                </form>
+            </div>
+
+        </div>
+
+        <script>
+            function confirmDeleteAccount() {
+                return confirm('Are you absolutely sure you want to delete your account? This cannot be undone.');
+            }
+        </script>
+		{{ moment.include_moment() }}
+    </body>
+    </html>

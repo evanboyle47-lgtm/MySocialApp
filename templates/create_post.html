@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Post - Social App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<script src="https://kit.fontawesome.com/276ee7d529.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+		
+		<p>
+		    <a href="{{ url_for('dashboard') }}" title="Dashboard">
+				<i class="fa-solid fa-arrow-left"></i>
+		    </a>
+		</p>
+
+        <h1>Create New Post</h1>
+		
+        <form method="POST" action="{{ url_for('create_post') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title">Title:</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="content">Content:</label>
+                <textarea id="content" name="content" rows="5" required></textarea>
+            </div>
+			
+			<div class="form-group">
+				<label for="media_file">Upload Image/Video (Optional)</label>
+				<input type="file" id="media_file" name="media_file" accept="image/*,video/*" multiple>			
+			</div>
+			
+			<input type="hidden" id="crop_data" name="crop_data">
+
+            <button type="submit">Publish Post</button>
+        </form>
+
+        <hr>
+
+        <!-- NEW: Post Preview Section -->
+		<div class="post-preview-container">
+		    <h2>Post Preview</h2>
+		    <div class="preview-post-card">
+		        <h3 id="preview-title">Your Post Title Here</h3>
+		        <p id="preview-content">Your post content will appear here. As you type, this preview will update automatically.</p>
+		        
+		        <div id="preview-media-area" class="post-media-carousel">
+		            <div id="media-preview-container">
+		                <div class="preview-post-media-placeholder">No media selected</div>
+		            </div>
+		            
+		            <div id="crop-controls" style="display:none;">
+		                <button type="button" id="confirm-crop" class="btn">
+		                    <i class="fas fa-check"></i>
+		                </button>
+		                <button type="button" id="cancel-crop" class="btn">
+		                    <i class="fas fa-times"></i>
+		                </button>
+		            </div>
+		            
+		            <button class="carousel-prev" id="carousel-prev-btn">&#10094;</button>
+		            <button class="carousel-next" id="carousel-next-btn">&#10095;</button>
+		            <div class="media-actions" id="media-actions">
+		                <button class="crop-button" id="crop-btn">Crop</button>
+		                <button class="delete-button" id="delete-btn"><i class="fas fa-trash-alt"></i></button>
+		            </div>
+		            <div class="media-counter" id="media-counter"></div>
+		        </div>
+		    </div>
+		</div>
+        <!-- End Post Preview Section -->
+
+    </div>
+
+    <!-- NEW: JavaScript for Live Preview -->
+	<script>
+	    const titleInput = document.getElementById('title');
+	    const contentInput = document.getElementById('content');
+	    const mediaFileInput = document.getElementById('media_file');
+	    const previewTitle = document.getElementById('preview-title');
+	    const previewContent = document.getElementById('preview-content');
+	    const previewMediaArea = document.getElementById('media-preview-container');
+	    const cropDataInput = document.getElementById('crop_data');
+	    const form = document.querySelector('form');
+	    
+	    const prevButton = document.getElementById('carousel-prev-btn');
+	    const nextButton = document.getElementById('carousel-next-btn');
+	    const counter = document.getElementById('media-counter');
+	    const cropControls = document.getElementById('crop-controls');
+	    const confirmCropBtn = document.getElementById('confirm-crop');
+	    const cancelCropBtn = document.getElementById('cancel-crop');
+	    
+	    const mediaActions = document.getElementById('media-actions');
+	    const cropBtn = document.getElementById('crop-btn');
+	    const deleteBtn = document.getElementById('delete-btn');
+
+	    let currentMediaIndex = 0;
+	    let selectedFiles = [];
+	    let cropper = null;
+	    let isCropping = false;
+
+	    function updateTextPreview() {
+	        previewTitle.textContent = titleInput.value || 'Your Post Title Here';
+	        previewContent.textContent = contentInput.value || 'Your post content will appear here...';
+	    }
+
+	    function renderMediaCarousel() {
+	        previewMediaArea.innerHTML = '';
+	        if (cropper) {
+	            cropper.destroy();
+	            cropper = null;
+	        }
+
+	        if (selectedFiles.length === 0) {
+	            previewMediaArea.innerHTML = '<div class="preview-post-media-placeholder">No media selected</div>';
+	            mediaActions.style.display = 'none';
+	            return;
+	        }
+	        
+	        mediaActions.style.display = 'flex';
+
+	        selectedFiles.forEach((file, index) => {
+	            const slide = document.createElement('div');
+	            slide.classList.add('carousel-media-item');
+	            
+	            const fileType = file.type;
+	            const fileURL = URL.createObjectURL(file);
+	            
+	            if (fileType.startsWith('image/')) {
+	                const mediaElement = document.createElement('img');
+	                mediaElement.src = fileURL;
+	                mediaElement.alt = `Media Preview ${index + 1}`;
+	                slide.appendChild(mediaElement);
+	            } else if (fileType.startsWith('video/')) {
+					const mediaElement = document.createElement('video');
+					mediaElement.src = fileURL;
+					mediaElement.controls = true;
+					mediaElement.classList.add('video-fit-to-box'); // Add this line
+					slide.appendChild(mediaElement);
+	            } else {
+	                return;
+	            }
+	            previewMediaArea.appendChild(slide);
+	        });
+
+	        showCurrentMedia();
+	    }
+
+	    function showCurrentMedia() {
+	        const mediaItems = previewMediaArea.querySelectorAll('.carousel-media-item');
+	        mediaItems.forEach((item, index) => {
+	            // Fix: We need to remove the active class from all items first
+	            item.classList.remove('active');
+	            item.style.display = 'none';
+	            
+	            if (index === currentMediaIndex) {
+	                // Fix: Then add the active class to the current item
+	                item.classList.add('active');
+	                item.style.display = 'block';
+	                const video = item.querySelector('video');
+	                if (video) { video.play(); }
+	            } else {
+	                const video = item.querySelector('video');
+	                if (video) { video.pause(); }
+	            }
+	        });
+
+	        const numFiles = selectedFiles.length;
+	        if (numFiles > 1) {
+	            prevButton.style.display = 'block';
+	            nextButton.style.display = 'block';
+	            counter.style.display = 'block';
+	            counter.textContent = `${currentMediaIndex + 1} of ${numFiles}`;
+	        } else {
+	            prevButton.style.display = 'none';
+	            nextButton.style.display = 'none';
+	            counter.style.display = 'none';
+	        }
+	        
+	        if (selectedFiles.length > 0) {
+	            const currentFile = selectedFiles[currentMediaIndex];
+	            if (currentFile.type.startsWith('video/')) {
+	                cropBtn.style.display = 'none';
+	            } else {
+	                cropBtn.style.display = 'block';
+	            }
+	        }
+	    }
+	    
+	    function activateCropper(imageElement, index) {
+	        if (isCropping) return;
+	        isCropping = true;
+	        
+	        if (cropper) {
+	            cropper.destroy();
+	        }
+	        
+	        mediaActions.style.display = 'none';
+	        
+	        prevButton.style.display = 'none';
+	        nextButton.style.display = 'none';
+	        counter.style.display = 'none';
+	        
+	        cropControls.style.display = 'flex';
+	        
+	        cropper = new Cropper(imageElement, {
+	            aspectRatio: 1,
+	            viewMode: 1,
+	            autoCropArea: 0.8,
+	            cropBoxMovable: true,
+	            cropBoxResizable: true,
+	            dragMode: 'move',
+	            background: false,
+	            guides: false,
+	            center: true,
+	            highlight: false,
+	            toggleDragModeOnDblclick: false,
+	        });
+
+	        confirmCropBtn.onclick = () => {
+	            const croppedCanvas = cropper.getCroppedCanvas();
+	            const croppedImageURL = croppedCanvas.toDataURL();
+	            
+	            imageElement.src = croppedImageURL;
+
+	            croppedCanvas.toBlob(function(blob) {
+	                const newFile = new File([blob], selectedFiles[index].name, { type: 'image/png' });
+	                selectedFiles[index] = newFile;
+	            }, 'image/png');
+	            
+	            selectedFiles[index].cropData = cropper.getData();
+	            
+	            cropper.destroy();
+	            cropper = null;
+	            isCropping = false;
+	            resetUI();
+	        };
+
+	        cancelCropBtn.onclick = () => {
+	            cropper.destroy();
+	            cropper = null;
+	            isCropping = false;
+	            resetUI();
+	        };
+	    }
+	    
+	    function resetUI() {
+	        cropControls.style.display = 'none';
+	        
+	        mediaActions.style.display = 'flex';
+	        
+	        showCurrentMedia();
+	    }
+	    
+	    function deleteMedia(index) {
+	        if (isCropping) {
+	            return;
+	        }
+
+	        selectedFiles.splice(index, 1);
+
+	        if (currentMediaIndex >= selectedFiles.length) {
+	            currentMediaIndex = selectedFiles.length - 1;
+	        }
+	        
+	        renderMediaCarousel();
+	    }
+	    
+	    // NEW Event Listeners
+	    mediaFileInput.addEventListener('change', (event) => {
+	        selectedFiles = Array.from(event.target.files).slice(0, 10);
+	        selectedFiles.forEach(file => { file.cropData = null; });
+	        currentMediaIndex = 0;
+	        renderMediaCarousel();
+	        event.target.value = ''; 
+	    });
+	    
+	    cropBtn.onclick = () => {
+	        if (selectedFiles.length > 0 && selectedFiles[currentMediaIndex].type.startsWith('image/')) {
+	            const currentMediaElement = previewMediaArea.querySelector('.carousel-media-item.active img');
+	            if (currentMediaElement) {
+	                activateCropper(currentMediaElement, currentMediaIndex);
+	            }
+	        }
+	    };
+
+	    deleteBtn.onclick = () => {
+	        if (selectedFiles.length > 0) {
+	            deleteMedia(currentMediaIndex);
+	        }
+	    };
+	    
+	    form.onsubmit = function(e) {
+	        e.preventDefault();
+	        
+	        if (selectedFiles.length === 0) {
+	            const formData = new FormData(form);
+	            formData.delete('media_file');
+	            fetch(form.action, {
+	                method: form.method,
+	                body: formData,
+	            })
+	            .then(response => {
+	                window.location.href = response.url;
+	            });
+	            return;
+	        }
+
+	        const formData = new FormData(form);
+	        formData.delete('media_file');
+	        
+	        selectedFiles.forEach(file => {
+	            formData.append('media_file', file, file.name);
+	        });
+	        
+	        fetch(form.action, {
+	            method: form.method,
+	            body: formData,
+	        })
+	        .then(response => {
+	            window.location.href = response.url;
+	        });
+	    };
+
+	    titleInput.addEventListener('input', updateTextPreview);
+	    contentInput.addEventListener('input', updateTextPreview);
+	    
+	    document.addEventListener('DOMContentLoaded', () => {
+	        updateTextPreview();
+	        renderMediaCarousel();
+	        
+	        if (selectedFiles.length === 0) {
+	            prevButton.style.display = 'none';
+	            nextButton.style.display = 'none';
+	            counter.style.display = 'none';
+	        }
+
+	        prevButton.onclick = () => {
+	            if (isCropping) {
+	                return;
+	            }
+	            currentMediaIndex = (currentMediaIndex > 0) ? currentMediaIndex - 1 : selectedFiles.length - 1;
+	            showCurrentMedia();
+	        };
+	    
+	        nextButton.onclick = () => {
+	            if (isCropping) {
+	                return;
+	            }
+	            currentMediaIndex = (currentMediaIndex < selectedFiles.length - 1) ? currentMediaIndex + 1 : 0;
+	            showCurrentMedia();
+	        };
+	    });
+	</script>
+</body>
+</html>

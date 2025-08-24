@@ -1,0 +1,1215 @@
+/*
+ * style.css - Consolidated, Cleaned, and Enhanced Design
+ *
+ * This file contains all necessary styles for the Flask social app.
+ * It removes duplicates and aims for a modern, clean aesthetic.
+ *
+ * Designed to work with HTML structures previously provided.
+ */
+
+/* --- General Resets & Base Styles --- */
+*, *::before, *::after {
+    box-sizing: border-box; /* Ensures padding and border are included in element's total width/height */
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif; /* Modern, clean sans-serif font (consider linking via Google Fonts in HTML) */
+    line-height: 1.6;
+    color: #333; /* Dark grey for general text */
+    background-color: #f0f2f5; /* Light grey background for the entire page */
+    min-height: 100vh; /* Ensures body takes at least full viewport height */
+    display: flex; /* Use flexbox to easily center content */
+    flex-direction: column;
+    align-items: center; /* Center content horizontally */
+}
+
+/* --- Main Container & Overall Layout --- */
+.container {
+    max-width: 960px; /* Max width for content area */
+    width: 100%; /* Ensures it's responsive */
+    margin: 20px auto; /* Top/bottom margin, auto for horizontal centering */
+    padding: 25px; /* Internal padding */
+    background-color: #ffffff; /* White background for the main content block */
+    border-radius: 12px; /* Softer rounded corners */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Subtle, deeper shadow for depth */
+}
+
+h1, h2, h3, h4 {
+    color: #2c3e50; /* Darker heading color for prominence */
+    margin-bottom: 15px; /* Space below headings */
+    font-weight: 700; /* Bolder headings */
+}
+
+hr {
+    border: none;
+    border-top: 1.5px solid #e0e0e0; /* Light grey separator line */
+    margin: 30px 0; /* Space above and below horizontal rules */
+}
+
+/* --- Flash Messages --- */
+.flashes {
+    list-style: none; /* Remove bullet points */
+    padding: 0;
+    margin: -15px 0 25px 0; /* Adjust margin to fit well with top of container */
+    border-radius: 8px; /* Rounded corners for the message container */
+    overflow: hidden; /* Ensures child borders/backgrounds stay within rounded corners */
+}
+.flashes li {
+    padding: 12px 20px;
+    margin-bottom: 5px; /* Space between multiple messages */
+    font-weight: bold;
+    font-size: 0.95em;
+    border-left: 5px solid; /* A prominent colored left border for category */
+}
+.alert-success { background-color: #d4edda; color: #155724; border-color: #28a745; } /* Green for success */
+.alert-danger { background-color: #f8d7da; color: #721c24; border-color: #dc3545; } /* Red for danger */
+.alert-info { background-color: #d1ecf1; color: #0c5460; border-color: #17a2b8; }   /* Blue for info */
+.alert-warning { background-color: #fff3cd; color: #856404; border-color: #ffc107; } /* Yellow for warning */
+
+/* --- Global Navigation --- */
+nav {
+    display: flex; /* Use flexbox for horizontal navigation items */
+    flex-wrap: wrap; /* Allow items to wrap to the next line on small screens */
+    gap: 15px; /* Space between nav items */
+    margin: 25px 0 30px 0; /* Spacing around the navigation block */
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee; /* Separator line below navigation */
+    justify-content: center; /* Center nav items on the dashboard */
+}
+nav a {
+    text-decoration: none;
+    color: #007bff;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 5px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+nav a:hover {
+    background-color: #e9f5ff;
+    color: #0056b3;
+    text-decoration: none;
+}
+nav a.active {
+    background-color: #007bff;
+    color: white;
+}
+nav a.active:hover {
+    background-color: #0056b3;
+}
+
+
+/* --- General Form Elements --- */
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #555;
+}
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="file"], /* Styled file input */
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 1em;
+    margin-bottom: 10px;
+}
+input[type="file"] {
+    padding: 5px;
+}
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+button[type="submit"], .btn {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.05em;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+button[type="submit"]:hover, .btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+button[type="submit"]:active, .btn:active {
+    transform: translateY(0);
+}
+.btn-success { background-color: #28a745; }
+.btn-success:hover { background-color: #218838; }
+.btn-danger, .delete-btn {
+    background-color: #dc3545;
+}
+.btn-danger:hover, .delete-btn:hover {
+    background-color: #c82333;
+}
+
+/* --- Profile Picture Styles (Main Profile Page & Story Reel) --- */
+img.profile-pic {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 20px auto;
+    border: none;
+    box-shadow: none;
+    transition: none;
+}
+.profile-pic-link {
+    display: block;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 20px auto;
+    text-decoration: none;
+    position: relative;
+    border: 3px solid #ccc;
+    padding: 0;
+    transition: border-color 0.3s ease, background 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.profile-pic-link.has-unviewed-story {
+    border: 3px solid transparent;
+    background-image: linear-gradient(to top right, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5), linear-gradient(white, white);
+    background-origin: border-box, content-box;
+    background-clip: border-box, content-box;
+    background-size: cover, calc(100% - 6px) calc(100% - 6px);
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+/* Styles the profile picture image itself (when inside the .profile-pic-link) */
+.profile-pic-link img.profile-pic {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 0;
+    box-shadow: none;
+    transition: none;
+    border: none;
+    padding: 0;
+}
+.profile-pic-link:hover,
+.profile-pic-link.has-unviewed-story:hover {
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+/* --- Story Reel Circles (Dashboard) --- */
+.stories-reel {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 15px 0;
+    gap: 20px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 20px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.stories-reel::-webkit-scrollbar {
+    display: none;
+}
+.story-item-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 80px;
+    text-align: center;
+}
+a.story-circle-link {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 5px;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    border: 3px solid #ccc;
+    padding: 0;
+    transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+    outline: none;
+}
+a.story-circle-link.has-unviewed-story {
+    border: 3px solid transparent;
+    background-image: linear-gradient(to top right, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5), linear-gradient(white, white);
+    background-origin: border-box, content-box;
+    background-clip: border-box, content-box;
+    background-size: cover, calc(100% - 6px) calc(100% - 6px);
+    background-position: center center;
+    background-repeat: no-repeat;
+    outline: none;
+    box-shadow: none;
+}
+.story-circle-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    transition: none;
+}
+.story-circle-container img.profile-pic-story {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 0;
+    transition: none;
+    border: none;
+    padding: 0;
+}
+.story-item-wrapper span.username {
+    display: block;
+    font-size: 0.8em;
+    color: #555;
+    margin-top: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* --- Post Card Styles (Dashboard, Profile, Discover) --- */
+.posts-section {
+    padding: 20px 0;
+}
+.post-card {
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+.post-card h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #2c3e50;
+    font-size: 1.3em;
+}
+.post-card .post-meta {
+    font-size: 0.9em;
+    color: #7f8c8d;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+}
+.post-card .post-meta a {
+    text-decoration: none;
+    color: #3498db;
+    font-weight: 600;
+}
+.post-card .post-meta a:hover {
+    text-decoration: underline;
+}
+.post-card p {
+    line-height: 1.7;
+    color: #555;
+    margin-bottom: 15px;
+}
+.post-actions {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+.post-actions .like-button {
+    padding: 8px 15px;
+    font-size: 0.9em;
+}
+.like-count {
+    font-size: 0.95em;
+    color: #666;
+    margin-left: 5px;
+}
+.group-indicator {
+    font-size: 0.8em;
+    color: #888;
+    margin-right: 5px;
+}
+
+
+
+/* --- Image Tag Display (Dashboard, Profile, Discover) --- */
+.displayed-image-tag {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.8em;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    opacity: 0; /* Hidden by default */
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+    z-index: 10;
+}
+.displayed-image-tag:hover {
+    background-color: rgba(0, 0, 0, 0.95);
+    opacity: 1;
+}
+.post-media-wrapper:hover .displayed-image-tag {
+    opacity: 1;
+}
+.displayed-image-tag a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+.displayed-image-tag a:hover {
+    text-decoration: underline;
+}
+.tag-dot-indicator {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+    z-index: 9;
+}
+.post-media-wrapper:hover .tag-dot-indicator {
+    opacity: 0;
+}
+
+/* --- Settings Page Styles --- */
+.settings-section {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.settings-section h2 {
+    margin-top: 0;
+    color: #333;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+/* Input and button styles are generally covered by global form styles now */
+.settings-section .delete-btn {
+    background-color: #dc3545;
+}
+.settings-section .delete-btn:hover {
+    background-color: #c82333;
+}
+
+/* --- Story Preview (Create Story Page) --- */
+.story-preview-container {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #fcfcfc;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+.story-preview-container h2 {
+    margin-top: 0;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+.preview-story-card {
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    text-align: center;
+}
+.preview-story-caption {
+    color: #444;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* --- Sticker/Emoji Creation (Create Story Page) --- */
+.story-editor-area {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f0f0f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+}
+.story-editor-area.no-sticker-interaction {
+    cursor: not-allowed;
+}
+/* Rule for the image/video DIRECTLY inside story-editor-area */
+.story-editor-area img,
+.story-editor-area video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    position: relative; /* Ensure it stacks correctly with stickers */
+    display: block;
+}
+/* Rule for the placeholder DIRECTLY inside story-editor-area */
+.story-editor-area .preview-story-media-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #888;
+    border: 1px dashed #ccc;
+    border-radius: 4px;
+    position: absolute;
+    top: 0; left: 0;
+}
+.sticker-selection-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 0;
+    justify-content: center;
+    border-top: 1px solid #eee;
+    margin-top: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.sticker-selection-tray h3 {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #555;
+}
+.sticker-selection-tray img {
+    width: 40px;
+    height: 40px;
+    cursor: grab;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: border-color 0.2s ease;
+    object-fit: contain;
+}
+.sticker-selection-tray img:hover {
+    border-color: #007bff;
+}
+.story-sticker {
+    position: absolute;
+    cursor: grab;
+    touch-action: none;
+    width: 50px;
+    height: 50px;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    box-sizing: border-box;
+    outline: 1px dashed rgba(0,0,0,0.3);
+}
+.story-sticker img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.story-sticker .remove-sticker-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.8em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    line-height: 1;
+    z-index: 21;
+    opacity: 0.8;
+}
+.story-sticker .remove-sticker-btn:hover {
+    opacity: 1;
+    background-color: #c82333;
+}
+#sticker_data_input {
+    display: none;
+}
+/* Story Viewer Specific Styles */
+body {
+    background-color: black;
+    color: white;
+}
+.story-container {
+    /* NEW: Use fixed position to make it truly full screen relative to viewport */
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100vw;   /* Take full viewport width */
+    height: 100vh;  /* Take full viewport height */
+    
+    display: flex; /* Make it a flex container to arrange its children vertically */
+    flex-direction: column;
+    justify-content: space-between; /* Pushes header/caption to ends, media section fills middle */
+    align-items: center; /* Centers items horizontally */
+    
+    z-index: 9999; /* Ensures it's on top of everything else on the page */
+    background-color: black; /* Fallback background for the container itself */
+    overflow: hidden; /* Prevent scrolling within the story container itself */
+    /* Removed: position: relative; (changed to fixed) */
+}
+.story-media-wrapper {
+    /* This will stretch to fill the space between header and caption in the flex column */
+    flex-grow: 1; 
+    width: 100%; /* Takes full width of its parent */
+    display: flex;
+    justify-content: center; /* Center media horizontally within the wrapper */
+    align-items: center;    /* Center media vertically within the wrapper */
+    
+    overflow: hidden; /* Hide anything that overflows this wrapper (like clipped controls) */
+    background-color: black; /* Ensures consistent black bars */
+    position: relative; /* Necessary for absolute positioning of navigation areas and stickers */
+
+    /* Ensure it has a z-index appropriate for its layer */
+    z-index: 5; 
+
+    /* Removed: top, bottom, left from here. They are not strictly needed with flex-grow 1 in a fixed container. */
+}
+
+.story-media-wrapper img,
+.story-media-wrapper video {
+    /* CRITICAL: Tell media to fill its parent wrapper, and use object-fit to scale proportionally */
+    width: 100%;      /* NEW: Fill 100% of the wrapper's width */
+    height: 100%;     /* NEW: Fill 100% of the wrapper's height */
+    object-fit: contain; /* Scales media proportionally to fit *within* the 100% width/height, maintaining aspect ratio and adding black bars */
+    
+    display: block;
+    line-height: 0; /* Remove any residual space below media */
+    border-radius: 0; /* No border-radius for full visual fit */
+
+    /* Ensure it has a z-index appropriate for its layer (below nav, above wrapper background) */
+    z-index: 10; 
+
+    /* Removed: max-width: 60%; max-height: 60%; (These were causing the clipping) */
+    /* Removed: margin-top / margin-bottom (Centering handled by flexbox on parent) */
+}
+.story-media-wrapper video {
+    /* No additional sizing needed here; the generic rule above is sufficient. */
+    /* This rule is kept for potential video-specific properties like autoplay, loop, etc. */
+    pointer-events: auto; /* NEW: Ensure pointer events are active on the video, making controls clickable */
+}
+.story-media { /* Generic style for both img and video within the viewer */
+    max-width: 100%;
+    max-height: 100%; /* Ensures media scales correctly within its wrapper */
+    object-fit: contain;
+    z-index: 10;
+}
+.story-header {
+    position: absolute; top: 0; left: 0; right: 0; width: 100%;
+    background: rgba(0,0,0,0.5); padding: 10px; display: flex; align-items: center; color: white;
+    z-index: 30; /* Higher z-index */
+}
+.story-header img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    border: 2px solid white;
+}
+.story-header .username {
+    font-weight: bold;
+    margin-right: 10px;
+}
+.story-header .timestamp {
+    font-size: 0.8em;
+    color: #ccc;
+}
+.story-caption {
+    position: absolute; bottom: 0; left: 0; right: 0; width: 100%;
+    background: rgba(0,0,0,0.5); padding: 10px; text-align: center;
+    z-index: 30; /* Higher z-index */
+}
+.story-controls { /* These buttons are now removed from HTML, but keeping styles if you re-add */
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 20;
+}
+.story-controls button {
+    background-color: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+}
+.story-controls button:hover {
+    background-color: rgba(255,255,255,0.4);
+}
+.story-counter {
+    position: absolute; top: 55px; left: 10px; right: 10px; display: flex; gap: 5px;
+    z-index: 35; /* Even higher z-index */
+}
+.story-progress-bar {
+    flex-grow: 1;
+    height: 3px;
+    background-color: rgba(255,255,255,0.3);
+    border-radius: 2px;
+    overflow: hidden;
+}
+.story-progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background-color: white;
+    border-radius: 2px;
+}
+
+/* CRITICAL FIXES for Clickable Navigation Halves */
+.story-navigation-area {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 20; /* Ensure it's above media but below header/caption/progress */
+    cursor: pointer;
+}
+.story-navigation-area.left {
+    left: 0;
+}
+.story-navigation-area.right {
+    right: 0;
+}
+.story-navigation-area.disabled { /* For disabling clicks when no next/prev story */
+    cursor: default !important;
+    pointer-events: none !important;
+}
+.viewers-link {
+    position: absolute; top: 10px; right: 10px;
+    z-index: 40; /* Highest z-index */
+}
+.viewers-link:hover {
+    background: rgba(0,0,0,0.7);
+}
+/* Story Viewer Sticker Styles (if you re-implement sticker display in viewer) */
+.story-display-sticker {
+    position: absolute;
+    width: 50px; /* Default display size */
+    height: 50px;
+    transform: translate(-50%, -50%); /* Center on coordinate */
+    z-index: 5; /* Below header/caption, above media */
+    pointer-events: none; /* Make stickers non-interactive in viewer */
+}
+.story-display-sticker img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+/* --- My Account Page Specific Styles --- */
+/* Ensure profile information paragraphs are clearly visible */
+.container p { /* This targets all paragraphs directly within the .container */
+    color: #333; /* Set a very clear, dark color */
+    font-size: 1.1em; /* Ensure a readable font size */
+    margin-bottom: 8px; /* Add some spacing below each line */
+    line-height: 1.5; /* Good readability */
+}
+
+/* More specific override for the links within profile info if needed */
+.container p a {
+    font-weight: bold;
+}
+
+/* If the "1 1" is specifically problematic, target strong tags */
+.container p strong {
+    color: #007bff; /* Make numbers clearly visible and matching link style */
+}
+/* Within the .conversation-card styles or a new section for inbox specifics */
+.conversation-card small {
+    color: #777; /* Set a distinct dark grey color for the time ago text */
+    font-size: 0.85em; /* You can adjust the size if needed */
+    display: block; /* Ensures it takes its own line if it's not already */
+    margin-top: 5px; /* Add a little space above it */
+}
+/* Within the .post-card styles or a new section for comments */
+.comment-item .comment-like-actions button {
+    background-color: #007bff; /* Set the blue background color */
+    color: white; /* Set the white text color */
+    padding: 4px 8px; /* Keep smaller padding */
+    font-size: 0.8em; /* Keep smaller font size */
+    margin-right: 5px; /* Keep margin */
+    border: none; /* Ensure no default button border */
+    border-radius: 5px; /* Add rounded corners */
+    cursor: pointer; /* Indicate it's clickable */
+    transition: background-color 0.2s ease; /* Add a subtle hover transition */
+}
+/* comment section */
+.comments-section {
+    margin-top: 25px; /* Space above the whole comments section */
+    border-top: 1px solid #eee; /* Separator line from the post */
+    padding-top: 15px; /* Padding after the separator */
+}
+
+.comments-section h4 {
+    margin-bottom: 15px; /* Space below the "Comments (X)" heading */
+    color: #2c3e50; /* Darker color for headings */
+}
+
+.comment-item {
+    background-color: #f9f9f9; /* Light grey background for each comment */
+    border: 1px solid #eee; /* Subtle border */
+    border-radius: 8px; /* Rounded corners */
+    padding: 15px; /* Internal padding */
+    margin-bottom: 15px; /* Space between comments */
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05); /* Subtle shadow */
+}
+
+.comment-item .comment-meta {
+    font-size: 0.85em;
+    color: #7f8c8d;
+    margin-bottom: 8px;
+}
+
+.comment-item .comment-meta a {
+    color: #3498db;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.comment-item .comment-meta a:hover {
+    text-decoration: underline;
+}
+
+.comment-item .comment-content {
+    font-size: 0.95em;
+    color: #444;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.comment-item .comment-like-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Space between like button and count */
+    font-size: 0.9em;
+    color: #666;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #eee; /* A subtle dashed line for actions */
+}
+
+/* Style for the comment submission form */
+.comment-form {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comment-form textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    resize: vertical;
+    min-height: 60px;
+}
+
+.comment-form button {
+    /* Inherit general button styles, or define specific ones here */
+    background-color: #28a745; /* Green comment button */
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.95em;
+    align-self: flex-start; /* Align to the left in column flex */
+}
+
+.comment-form button:hover {
+    background-color: #218838;
+}
+.comment-item .comment-like-actions button:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+}
+
+/* If it's an "Unlike" button with a class, you might target it specifically if needed */
+.comment-item .comment-like-actions button.unlike-button { /* Assuming you add a class like this */
+    background-color: #dc3545; /* Example: Red for unlike */
+}
+.comment-item .comment-like-actions button.unlike-button:hover {
+    background-color: #c82333;
+}
+/* Target the icon within the nav link */
+nav p a i.fas {
+    font-size: 1.5em; /* Adjust size as needed, 1.5em makes it 50% larger than parent font */
+    color: #007bff; /* Keep blue color consistent with links */
+    /* Add margin if needed to separate it from other elements */
+}
+
+/* If the icon appears too close to other nav items, adjust gap or margin on its parent */
+nav p { /* Assuming the icon is within a p tag in your nav */
+    margin-right: 15px; /* Add space to the right of each nav item if they are in paragraphs */
+    /* Or adjust the gap property on the 'nav' element if it's a flex container */
+}
+
+/* To ensure nav items align well if some are text and some are icons */
+nav a {
+    display: flex; /* Make links flex containers */
+    align-items: center; /* Vertically center content (text/icon) */
+    justify-content: center; /* Horizontally center if needed, or adjust padding */
+}
+/* Within the .post-actions section */
+.post-actions .bookmark-button {
+    background: none; /* No background color */
+    border: none; /* No border */
+    color: #555; /* Default icon color (medium grey) */
+    cursor: pointer;
+    font-size: 1.2em; /* Adjust size of the icon */
+    padding: 0; /* Remove padding around the icon itself */
+    display: inline-flex; /* Use flex to center icon if needed */
+    align-items: center; /* Vertically align icon */
+    transition: color 0.2s ease, transform 0.1s ease;
+}
+
+.post-actions .bookmark-button:hover {
+    color: #007bff; /* Highlight color on hover */
+    transform: translateY(-1px);
+}
+
+/* For saved state (solid icon) */
+.post-actions .bookmark-button .fas.fa-bookmark {
+    color: #007bff; /* Stronger color for saved icon */
+}
+/* Ensure post-actions correctly pushes bookmark to the right */
+.post-actions {
+    display: flex; /* Already present from previous steps */
+    justify-content: flex-start; /* Items start at left */
+    align-items: center;
+    gap: 15px; /* Space between items */
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+/* --- Blocked Users Page Specific Styles --- */
+.user-list {
+    list-style: none;
+    padding: 0;
+}
+
+.user-list li {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee; /* Light mode default */
+}
+
+.user-list li:last-child {
+    border-bottom: none; /* No border for the last item */
+}
+
+.user-list li img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 15px;
+}
+
+.user-list li a {
+    font-weight: bold;
+    text-decoration: none;
+    color: #007bff; /* Light mode link color */
+}
+
+.user-list li a:hover {
+    text-decoration: underline;
+}
+
+/* Small button styling for Block/Unblock actions */
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.85em;
+    border-radius: 4px;
+}
+
+/* Ensure form-group in this context has proper margin */
+.settings-section .form-group {
+    margin-bottom: 15px; /* Add space below form inputs in settings sections */
+}
+
+.settings-section form input[type="text"] {
+    margin-bottom: 10px;
+}
+/* In static/css/style.css */
+
+/* Styles for profile picture in story reel WITHOUT a story ring (plain image) */
+.profile-pic-link-no-story {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 70px; /* Same width/height as story circle */
+    height: 70px;
+    border-radius: 50%;
+    overflow: hidden; /* Clips image to circle */
+    margin: 0 auto 5px; /* Same margin as story circle */
+    text-decoration: none;
+    color: inherit;
+    /* Ensure no border or box-shadow specific to story ring */
+    border: none;
+    box-shadow: none;
+    background: none; /* No background color or image */
+}
+
+.profile-pic-story-no-ring {
+    display: block;
+    width: 100%; /* Fills its parent link (70px) */
+    height: 100%; /* Fills its parent link (70px) */
+    border-radius: 50%;
+    object-fit: cover; /* Ensures image covers area without distortion */
+    margin: 0; /* No margin on image itself */
+    border: none; /* Explicitly no border */
+    box-shadow: none; /* Explicitly no shadow */
+    /* Ensure no background-image or background-clip properties inherited */
+}
+
+/* Ensure your existing .story-circle-link and .profile-pic-story styles are correct */
+a.story-circle-link {
+    /* ... existing styles for ring (border, background-image) ... */
+    border: 3px solid #ccc; /* Default grey border for viewed stories */
+}
+
+/* Checkmark icon styling */
+.verified-checkmark {
+    color: #007bff; /* Standard blue color for checkmark */
+    font-size: 0.9em; /* Slightly smaller than main text */
+    margin-left: 5px; /* Space from username */
+    vertical-align: middle; /* Align nicely with text baseline */
+}
+
+/* Optional: Styling for the price display on get_checkmark page */
+.price-display {
+    font-size: 1.2em;
+    font-weight: bold;
+    text-align: center;
+    margin: 20px 0;
+}
+.price-display strong {
+    font-size: 1.5em; /* Make the actual price larger */
+    color: #28a745; /* Green for price */
+}
+.settings-section {
+    border: 1px solid #eee;
+    background-color: #f9f9f9; /* Default light mode section bg */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    /* Ensure default text color for this section is dark in light mode */
+    color: #333; /* Explicitly set default text color for light mode */
+}
+
+/*Explicitly set text color for list items within settings-section */
+.settings-section ul li {
+    color: #333; /* Dark text for list items in light mode */
+}
+/* Styling for the profile picture preview on the edit profile page */
+.profile-pic-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%; /* Makes the image circular */
+    object-fit: cover; /* Ensures the image fills the circle without distortion */
+    border: 3px solid #ccc; /* Adds a nice border */
+    margin-top: 15px;
+    display: block; /* Ensures the image is on its own line */
+}
+.post-media-carousel .cropper-crop-box,
+.post-media-carousel .cropper-view-box {
+    border-radius: 0;
+}
+/* Styles for carousel navigation buttons */
+.post-media-carousel .carousel-prev,
+.post-media-carousel .carousel-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 1.5em;
+    border-radius: 50%;
+    user-select: none;
+    z-index: 10;
+}
+.post-media-carousel .carousel-prev {
+    left: 10px;
+}
+.post-media-carousel .carousel-next {
+    right: 10px;
+}
+.post-media-carousel .crop-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 0.9em;
+    z-index: 10;
+}
+.post-media-carousel .crop-button:hover {
+    background-color: #0056b3;
+}
+.post-media-carousel .media-counter {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border-radius: 5px;
+    font-size: 0.9em;
+    z-index: 10;
+}
+
+
+/* This is the definitive rule to ensure all media fits */
+.post-media-carousel .media-slide video,
+.post-media-carousel .media-slide img {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* Scales media to fit fully without cropping */
+    display: block;
+    margin: auto;
+}
+#media-actions {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+}
+.delete-button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 0.9em;
+}
+.delete-button:hover {
+    background-color: #c82333;
+}
+.preview-post-media-placeholder {
+    text-align: center;
+    font-style: italic;
+    color: #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+/* --- Post Preview (Create Post Page) --- */
+.post-media-carousel {
+    position: relative;
+    width: 100%;
+    height: 350px; /* CRITICAL: Fixed height to create a rigid frame */
+    max-height: 500px;
+    overflow: hidden; /* Hides any content that overflows the box */
+    margin: 15px 0;
+    border-radius: 8px;
+    background-color: #f0f2f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+/* This is the definitive rule to ensure all media fits */
+.post-media-wrapper img,
+.post-media-wrapper video,
+.post-media-carousel .carousel-media-item img,
+.post-media-carousel .carousel-media-item video {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+}
+/* Enforce height on the media containers in the hierarchy */
+#media-preview-container,
+.post-media-carousel .carousel-media-item,
+.post-media-carousel .media-slide,
+.post-media-carousel .media-container {
+    width: 100%;
+    height: 100%; /* CRITICAL: Force these to inherit the height of the parent */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+.post-media-carousel .media-slide.active {
+    display: flex !important; /* Show only the active slide */
+}
+/* Styles for individual media slides */
+.post-media-carousel .media-slide {
+    display: none !important; /* CRITICAL: Force all slides to be hidden */
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}

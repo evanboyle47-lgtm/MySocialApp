@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - My Social App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flashes">
+                {% for category, message in messages %}
+                    <li class="alert alert-{{ category }}">{{ message }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+		
+		<p>
+		    <a href="{{ url_for('my_account') }}" title="My Account">
+				<i class="fa-solid fa-arrow-left"></i>
+		    </a>
+		</p> 
+
+        <h1>Edit Profile</h1>
+
+        <form method="POST" action="" enctype="multipart/form-data"> {# IMPORTANT: enctype for file uploads #}
+			<div class="form-group">
+			    <label for="profile_picture"><strong>Profile Picture:</strong></label>
+			    <input type="file" id="profile_picture" name="profile_picture" accept="image/*">
+			    <br>
+			    <img id="profile_picture_preview" src="" alt="Profile Picture Preview" style="max-width: 100%; display: none;">
+			</div>
+			
+			<input type="hidden" id="crop_data" name="crop_data">
+
+            <div class="form-group">
+                <label for="biography"><strong>Biography:</strong></label>
+                <textarea id="biography" name="biography" rows="5">{{ user.biography or '' }}</textarea>
+            </div>
+
+            <button type="submit">Update Profile</button>
+        </form>
+
+        <p><a href="{{ url_for('my_account') }}">Back to My Account</a></p>
+    </div>
+</body>
+<script>
+    let cropper; // We declare the cropper variable here
+    const profilePictureInput = document.getElementById('profile_picture');
+    const profilePicturePreview = document.getElementById('profile_picture_preview');
+    const cropDataInput = document.getElementById('crop_data');
+    const form = document.querySelector('form');
+
+    profilePictureInput.onchange = function(event) {
+        // Destroy the old cropper if it exists
+        if (cropper) {
+            cropper.destroy();
+        }
+
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                profilePicturePreview.src = e.target.result;
+                profilePicturePreview.style.display = 'block';
+
+                cropper = new Cropper(profilePicturePreview, {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    minCropBoxWidth: 150,
+                    minCropBoxHeight: 150,
+                    cropBoxMovable: true,
+                    cropBoxResizable: false,
+                    dragMode: 'move',
+                    background: false,
+                    guides: false,
+                    center: true,
+                    highlight: false,
+                    toggleDragModeOnDblclick: false,
+                    ready: function () {
+                        // Create a circular crop box
+                        let cropBox = document.querySelector('.cropper-crop-box');
+                        cropBox.style.borderRadius = '50%';
+                    }
+                });
+            };
+            reader.readAsDataURL(file);
+        } else {
+            profilePicturePreview.style.display = 'none';
+        }
+    };
+    
+    // NEW: Get the crop data when the form is submitted
+    form.onsubmit = function() {
+        if (cropper) {
+            const cropData = cropper.getData();
+            cropDataInput.value = JSON.stringify(cropData);
+        }
+        return true; // Allow form submission to proceed
+    };
+</script>
+</html>
